@@ -1,6 +1,4 @@
 import torch
-import torch.nn as nn
-import torchvision
 
 
 def _get_frame_pos(ids, H_patches=None, W_patches=None, grid_size=None):
@@ -67,11 +65,11 @@ def compute_mask_distance(masks_pred, masks_enc, grid_size, offset_context_loss)
                 dist = torch.cdist(enc_position, pred, p=2)  # (BS, N_enc)
                 dmin, argmin = dist.min(dim=-1)
                 if offset_context_loss:
-                    coeff = grid_size // 16  # Which is the default value of grid_size
+                    coeff = grid_size / 16.0  # Which is the default value of grid_size
                     dmin = dmin * (1.0 / coeff)
                 dmin = dmin**0.5  # We want that it decreases less agressive
                 enc_distances.append(dmin)
-            enc_distances = torch.stack(enc_distances, dim=-1).squeeze()  # (BS, N_enc)
+            enc_distances = torch.stack(enc_distances, dim=-1).squeeze(1)  # (BS, N_enc)
             row_distances.append(enc_distances)
         distances.append(row_distances)
     return distances
